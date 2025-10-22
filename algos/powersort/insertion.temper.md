@@ -22,7 +22,7 @@ sorting sublists within powersort.
       }
     }
 
-    test("insertion sort with sorted prefix") { (test);;
+    test("insertion sort with sorted prefix") { test =>
       let ints = new ListBuilder<Int>();
       let random = new Random();
 
@@ -40,7 +40,7 @@ Then include additional random values.
       assertSorted(test, ints, compareInts);
     }
 
-    test("insertion sort from the start") { (test);;
+    test("insertion sort from the start") { test =>
       let ints = new ListBuilder<Int>();
       let random = new Random();
       ints.addAll(random.nextInts(100, 100));

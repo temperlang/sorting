@@ -2,7 +2,7 @@
 
 Verify that we can sort longer lists correctly and stably.
 
-    test("fuzz sorting") { (test);;
+    test("fuzz sorting") { test =>
       let entries = new ListBuilder<Entry>();
       let random = new Random();
       let categoryCount = 3;
@@ -33,17 +33,17 @@ Copy to non-var, so Java doesn't have trouble with non-final access from
 closure. TODO Fix be-java.
 
         let category = category;
-        let group = entries.filter { (a);; a.category == category };
+        let group = entries.filter { a => a.category == category };
         assertSorted(test, group, compareId);
       }
     }
 
 We want a type with secondary data to make sure the order hasn't changed.
 
-    class Entry {
-      public id: Int;
-      public category: Int;
-
+    class Entry(
+      public id: Int,
+      public category: Int,
+    ) {
       public toString(): String {
         "Entry { id: ${id.toString()}, category: ${category.toString()} }"
       }
