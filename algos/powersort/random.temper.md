@@ -29,10 +29,10 @@ Rejection sampling at border. Probably something smarter to do but meh.
         return seed;
       }
 
-Int in the range 0..&lt;end.
+Int in the range 0..&lt;end, where *end* must be greater than zero.
 
       public nextInt(end: Int): Int {
-        next() % end
+        (next() % end) orelse panic()
       }
 
       public nextInts(length: Int, valueEnd: Int): List<Int> {
@@ -50,7 +50,7 @@ Int in the range 0..&lt;end.
 
 ## Test Random
 
-    test("random") { (test);;
+    test("random") { test =>
 
 If we get enough bits, these ought to be consistent.
 

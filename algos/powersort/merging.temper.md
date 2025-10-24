@@ -11,7 +11,7 @@ TODO Builtin copy?
       }
     }
 
-    test("copy") { (test);;
+    test("copy") { test =>
       let random = new Random();
 
 Make a random list and also a list of zeros with matching space available.
@@ -34,7 +34,7 @@ might mean that we copied the wrong direction or something.
 And use a loop for this instead of reduce so be-java doesn't need to cope with
 mixed up SAM types. TODO Fix be-java.
 
-      let toAllZero = to.reduceFrom(true) { (all: Boolean, val): Boolean;;
+      let toAllZero = to.reduceFrom(true) { (all: Boolean, val): Boolean =>
         all && val == 0
       };
       assert(!toAllZero);
@@ -63,10 +63,10 @@ reverse it in place.
 Decreasing prefix is strict, presumably because we need to be stable, so we
 don't want to change order for equal things. Merge will sort later, I reckon.
 
-    test("extend decreasing prefix") { (test);;
+    test("extend decreasing prefix") { test =>
       let ints = [5, 3, 2, 2, 4, 7, 6].toListBuilder();
       let check(prefixLength: Int, suffixLength: Int): Void {
-        testAffixedInts(test, ints, prefixLength, suffixLength) { (full);;
+        testAffixedInts(test, ints, prefixLength, suffixLength) { full =>
           let intsEnd = prefixLength + ints.length;
           let end = extendAndReverseRunEnd(
             full, prefixLength, intsEnd, compareInts
@@ -82,10 +82,10 @@ don't want to change order for equal things. Merge will sort later, I reckon.
 
 Increasing prefix is weak, presumably because we aren't changing order.
 
-    test("extend increasing prefix") { (test);;
+    test("extend increasing prefix") { test =>
       let ints = [2, 2, 3, 5, 4, 7, 6];
       let check(prefixLength: Int, suffixLength: Int): Void {
-        testAffixedInts(test, ints, prefixLength, suffixLength) { (full);;
+        testAffixedInts(test, ints, prefixLength, suffixLength) { full =>
           let intsEnd = prefixLength + ints.length;
           let end = extendAndReverseRunEnd(
             full, prefixLength, intsEnd, compareInts
@@ -158,7 +158,7 @@ just to make a loop of both.
       }
     }
 
-    test("merge few") { (test);;
+    test("merge few") { test =>
       let ints = [3, 3, 5, 1, 4].toListBuilder();
       let buffer = new ListBuilder<Int>();
       fill(buffer, ints.length, 0);
@@ -169,7 +169,7 @@ Conver to list because be-csharp IList vs IReadOnlyList. TODO Fix be-csharp.
       assertIntsEqual(test, ints.toList(), [1, 3, 3, 4, 5]);
     }
 
-    test("merge many") { (test);;
+    test("merge many") { test =>
       testMergeMany(test, 0, 0);
       testMergeMany(test, 20, 10);
     }
@@ -222,7 +222,7 @@ Our builtin reverse isn't on a subrange, so we need to implement that here.
 
 Test both even and odd length subranges.
 
-    test("reverse") { (test);;
+    test("reverse") { test =>
       let numbers = [1, 2, 3, 4, 5].toListBuilder();
       reverse(numbers, 0, 3);
       reverse(numbers, 1, 5);
@@ -238,7 +238,7 @@ Test both even and odd length subranges.
     }
 
     let stringifyInts(ints: Listed<Int>): String {
-      ints.join(", ") { (it);; it.toString() }
+      ints.join(", ") { it => it.toString() }
     }
 
 ## Prefixes and Suffixes

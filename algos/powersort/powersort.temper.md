@@ -19,17 +19,19 @@ If you just want simple stable sorting, using this.
 Using the class directly provides more options and allows for retaining a single
 buffer across multiple sorts.
 
-    export class Powersorter<T> {
+    export class Powersorter<T>(
 
 ## Compare
 
 Parameterize the `compare` function at the instance level for convenience.
 
-      public compare: fn (T, T): Int;
+      public compare: fn (T, T): Int,
 
 ## Options
 
-      public minRunLength: Int = 24;
+      public minRunLength: Int = 24,
+
+    ) {
 
 ## Sort
 
@@ -64,7 +66,11 @@ Meanwhile, code comments also say:
 > sorts [begin,end), assuming that [begin,leftRunEnd) and [rightRunBegin,end)
 > are sorted
 
-      powerSortPaper(items: ListBuilder<T>, begin: Int, end: Int): Void {
+      private powerSortPaper(
+        items: ListBuilder<T>,
+        begin: Int,
+        end: Int,
+      ): Void {
         let length = end - begin;
         let maxStackHeight = floorLog2(length) + 1;
 
@@ -123,7 +129,11 @@ TODO Value structs in Temper could simplify the stack.
         }
       }
 
-      extendToMinRunLength(items: ListBuilder<T>, end: Int, run: Runny): Void {
+      private extendToMinRunLength(
+        items: ListBuilder<T>,
+        end: Int,
+        run: Runny,
+      ): Void {
         let length = run.length;
         if (length < minRunLength) {
           run.end = end.min(run.begin + minRunLength);
@@ -132,7 +142,7 @@ TODO Value structs in Temper could simplify the stack.
         }
       }
 
-      let buffer: ListBuilder<T> = new ListBuilder();
+      private buffer: ListBuilder<T> = new ListBuilder<T>();
     }
 
 ## Node Power
@@ -151,7 +161,7 @@ O.
       var a = 2 * beginA + n1 - 2 * begin;
       var b = 2 * beginB + n2 - 2 * begin;
       var k = 0;
-      while (b - a <= twoN && a / twoN == b / twoN) {
+      while ((b - a <= twoN && a / twoN == b / twoN) orelse panic()) {
         a *= 2;
         b *= 2;
         k += 1;
@@ -173,28 +183,28 @@ Java needs return type of `Int` on this.
 
 TODO Change our processing to return `void` for setters.
 
-      public set end(value: Int): Int;
+      public set end(value: Int): Void;
       public get length(): Int { end - begin + 0 }
     }
 
-    class Run extends Runny {
-      // public items: Listed<T>;
-      public var begin: Int = 0;
-      public var end: Int = 0; // items.length;
-    }
+    class Run(
+      // public items: Listed<T>,
+      public var begin: Int = 0,
+      public var end: Int = 0, // items.length,
+    ) extends Runny {}
 
-    class RunPower extends Runny {
+    class RunPower(
       // public items: Listed<T>;
-      public var begin: Int = 0;
-      public var end: Int = 0;
-      public var power: Int = 0;
-    }
+      public var begin: Int = 0,
+      public var end: Int = 0,
+      public var power: Int = 0,
+    ) extends Runny {}
 
-    class RunBeginPower {
-      // public items: Listed<T>;
-      public var begin: Int = 0;
-      public var power: Int = 0;
-    }
+    class RunBeginPower(
+      // public items: Listed<T>,
+      public var begin: Int = 0,
+      public var power: Int = 0,
+    ) {}
 
 ## Support
 
@@ -218,29 +228,30 @@ TODO Faster int log2 calculations!
     let log2 = 2.0.log();
 
     let floorLog2(n: Int): Int {
-      (n.toFloat64().log() / log2).floor().toInt()
+      (n.toFloat64().log() / log2).floor().toInt32() orelse panic()
     }
 
     test("floor log2") {
       assert(floorLog2(1) == 0);
       assert(floorLog2(2) == 1);
       assert(floorLog2(3) == 1);
-      assert(floorLog2((2.0 ** 24.0 - 1.0).toIntUnsafe()) == 23);
-      assert(floorLog2((2.0 ** 24.0).toIntUnsafe()) == 24);
+      assert(floorLog2((2.0 ** 24.0 - 1.0).toInt32Unsafe()) == 23);
+      assert(floorLog2((2.0 ** 24.0).toInt32Unsafe()) == 24);
     }
 
 ## Tests
 
-    test("sort") { (test);;
+    test("sort") { test =>
       let ints = [4, 5, 1, 2, 3].toListBuilder();
       let sorted = [1, 2, 3, 4, 5];
-      new Powersorter(
-        compare = fn (a: Int, b: Int) { a - b },
+      {
+        // class: Powersorter, // TODO Why is this breaking syntax?
+        compare: fn (a: Int, b: Int): Int { a - b },
 
 Keep `minRunLength` short for testing so we don't `insertionSort` everything.
 
-        minRunLength = 3,
-      ).sort(ints);
+        minRunLength: 3,
+      }.sort(ints);
 
 Needs `.toList()` because of C\# IList vs IReadOnlyList.
 
