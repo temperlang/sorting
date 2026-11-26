@@ -31,8 +31,7 @@ might mean that we copied the wrong direction or something.
 
       assertIntsEqual(test, from.slice(begin, end), to.slice(0, end - begin));
 
-And use a loop for this instead of reduce so be-java doesn't need to cope with
-mixed up SAM types. TODO Fix be-java.
+And check that `to` isn't still all zeros.
 
       let toAllZero = to.reduceFrom(true) { (all: Boolean, val): Boolean =>
         all && val == 0
@@ -164,9 +163,7 @@ just to make a loop of both.
       fill(buffer, ints.length, 0);
       mergeRunsBasic(ints, 0, 3, ints.length, buffer, compareInts);
 
-Conver to list because be-csharp IList vs IReadOnlyList. TODO Fix be-csharp.
-
-      assertIntsEqual(test, ints.toList(), [1, 3, 3, 4, 5]);
+      assertIntsEqual(test, ints, [1, 3, 3, 4, 5]);
     }
 
     test("merge many") { test =>
@@ -226,7 +223,7 @@ Test both even and odd length subranges.
       let numbers = [1, 2, 3, 4, 5].toListBuilder();
       reverse(numbers, 0, 3);
       reverse(numbers, 1, 5);
-      assertIntsEqual(test, numbers.toList(), [3, 5, 4, 1, 2]);
+      assertIntsEqual(test, numbers, [3, 5, 4, 1, 2]);
     }
 
 ## Test Helpers

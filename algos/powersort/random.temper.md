@@ -29,10 +29,12 @@ Rejection sampling at border. Probably something smarter to do but meh.
         return seed;
       }
 
-Int in the range 0..&lt;end, where *end* must be greater than zero.
+Int in the range 0..&lt;end, where *end* must be greater than zero. The low
+bits of this generator cycle quickly (the lowest just alternates), so use the
+high 24 of its 31 bits.
 
       public nextInt(end: Int): Int {
-        (next() % end) orelse panic()
+        ((next() >> 7) % end) orelse panic()
       }
 
       public nextInts(length: Int, valueEnd: Int): List<Int> {
@@ -46,19 +48,12 @@ Int in the range 0..&lt;end, where *end* must be greater than zero.
 
     let randomMod = 0x7FFF_FFFF;
 
-## Random Int List
-
 ## Test Random
 
+Int32 arithmetic wraps the same way on every backend, so the sequence should
+match everywhere.
+
     test("random") { test =>
-
-If we get enough bits, these ought to be consistent.
-
-      let ints = new Random().nextInts(3, 100);
-      assertIntsEqual(test, ints.toList(), [10, 77, 24]);
-
-Past the first 3, we get other results on some versions of Lua.
-
-      // assertIntsEqual(test, ints.toList(), [10, 77, 24, 83, 2]);
-      // On lua 5.2 or luajit, we get [10, 77, 24, 92, 75]
+      let ints = new Random().nextInts(5, 100);
+      assertIntsEqual(test, ints, [99, 25, 59, 17, 48]);
     }

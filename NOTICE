@@ -1,6 +1,14 @@
-Additional changes have a currently unspecified license.
+Temper Sorting includes material from the following sources.
 
-Includes code based on sebawild/powersort which has the following license:
+==============================================================================
+Powersort reference implementation (sebawild/powersort)
+==============================================================================
+
+algos/powersort is a port to Temper of parts of Sebastian Wild's reference
+implementation of Powersort, from
+https://github.com/sebawild/powersort/tree/48e31e909280ca43bb2c33dd3df9922b0a0f3f84
+(src/sorts/powersort.h, src/sorts/merging.h, and
+src/sorts/insertionsort.h), under the following license:
 
 MIT License
 

@@ -178,11 +178,6 @@ custom type where we know we aren't making copies.
     interface Runny {
       public get begin(): Int;
       public get end(): Int;
-
-Java needs return type of `Int` on this.
-
-TODO Change our processing to return `void` for setters.
-
       public set end(value: Int): Void;
       public get length(): Int { end - begin + 0 }
     }
@@ -220,23 +215,27 @@ TODO Clear and fill methods on ListBuilder.
 
 ### Floor Log2
 
-Maybe a de Bruijn sequence would be much faster than this if we don't have int
-primitive operations for it.
-
-TODO Faster int log2 calculations!
-
-    let log2 = 2.0.log();
+Shift down to count the bits above the highest one. Like the reference, give 0
+for 0 and negative numbers.
 
     let floorLog2(n: Int): Int {
-      (n.toFloat64().log() / log2).floor().toInt32() orelse panic()
+      var log = 0;
+      var rest = n >> 1;
+      while (rest > 0) {
+        log += 1;
+        rest = rest >> 1;
+      }
+      log
     }
 
     test("floor log2") {
+      assert(floorLog2(0) == 0);
       assert(floorLog2(1) == 0);
       assert(floorLog2(2) == 1);
       assert(floorLog2(3) == 1);
       assert(floorLog2((2.0 ** 24.0 - 1.0).toInt32Unsafe()) == 23);
       assert(floorLog2((2.0 ** 24.0).toInt32Unsafe()) == 24);
+      assert(floorLog2(0x7FFF_FFFF) == 30);
     }
 
 ## Tests
@@ -244,20 +243,20 @@ TODO Faster int log2 calculations!
     test("sort") { test =>
       let ints = [4, 5, 1, 2, 3].toListBuilder();
       let sorted = [1, 2, 3, 4, 5];
-      {
-        // class: Powersorter, // TODO Why is this breaking syntax?
-        compare: fn (a: Int, b: Int): Int { a - b },
+
+Current Temper fails to parse a bare `fn` literal as a property value in this
+object literal, so it's in parentheses.
+
+      let sorter = {
+        class: Powersorter,
+        compare: (fn (a: Int, b: Int): Int { a - b }),
 
 Keep `minRunLength` short for testing so we don't `insertionSort` everything.
 
         minRunLength: 3,
-      }.sort(ints);
-
-Needs `.toList()` because of C\# IList vs IReadOnlyList.
-
-TODO Fix the need for this in be-csharp.
-
-      assertIntsEqual(test, ints.toList(), sorted);
+      };
+      sorter.sort(ints);
+      assertIntsEqual(test, ints, sorted);
     }
 
 [powersort]: https://github.com/sebawild/powersort/blob/48e31e909280ca43bb2c33dd3df9922b0a0f3f84/src/sorts/powersort.h
